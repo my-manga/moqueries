@@ -8,8 +8,8 @@ Mêmes modes, mêmes mots et même ordre que les autres (tous les jeux de Foller
 
 1. **Répondre** (60 s) : une question banale différente pour chacun.
 2. **Tordre** (90 s) : on voit la réponse et le nom de sa victime, jamais la vraie question. On choisit qui pose la question parmi deux lieux tirés au hasard (« Au tribunal, la juge ») ou « N'importe qui ». « J'ai pas d'idée » propose une question passe-partout, à réécrire soi-même.
-3. **Étaler** : une moquerie à la fois, la question d'abord, la réponse ensuite.
-4. **Voter** (45 s) : sans savoir qui a écrit quoi, jamais pour la sienne.
+3. **Étaler** : une moquerie à la fois, la question d'abord, la réponse ensuite. Le temps suit la longueur du texte (6 à 16 s, puis 5 à 9 s).
+4. **Voter** (de 45 s à 4 min selon ce qu'il y a à lire; ferme 3 s après le dernier vote) : sans savoir qui a écrit quoi, jamais pour la sienne.
 5. **Qui a osé?** : l'auteur, les votes et la vraie question.
 
 La dernière manche est la **grande entrevue** : deux réponses de la même personne, deux questions à inventer, points triples.

@@ -4,7 +4,7 @@
 (() => {
 const M = self.MoqueriesMoteur, R = self.FolleriesReseau, C = self.FolleriesCorrection || { charger() {}, corriger: x => x }, LANGUES = self.MOQUERIES_LANGUES, BETE = self.MoqueriesDessin;
 // SALLE : nom du canal entre les cells. Resté à l'ancien nom du jeu, pour qu'une partie ouverte pendant le changement de nom continue.
-const JEU = 'moqueries', SALLE = 'vacheries', T_REPONDRE = [60, 80], T_TORDRE = [90, 130], T_VOTER = 45, T_POINTS = 25, T_ETAPE = 7, T_GAGNANTE = 11, REPRISE = 30 * 60000;
+const JEU = 'moqueries', SALLE = 'vacheries', T_REPONDRE = [60, 80], T_TORDRE = [90, 130], VOTE_MIN = 45, VOTE_MAX = 240, T_POINTS = 25, T_ETAPE = 7, T_GAGNANTE = 11, REPRISE = 30 * 60000;
 const LONGUEURS = [4, 7, 10], CATEGORIES = ['a', 'k'], LIBRE = 2;   // LIBRE : 3e choix de lieu, la question libre
 const VERSION = '2026-12-25-10';   // à changer à chaque mise en ligne qui touche aux échanges entre cells ou à l'ordre des lieux
 const SITE_PUBLIC = 'https://my-manga.github.io/moqueries/';
@@ -12,6 +12,8 @@ const FOLLERIES = 'https://my-manga.github.io/folleries/';
 const PLACE = 3900;               // la page Claude refuse plus de 4096 octets par message
 
 const F = self.FolleriesFinition;
+// La pause de l'hôte (js/pause.js). Sans ce fichier (page gardée d'une vieille version), le jeu marche sans pause.
+const Z = self.FolleriesPause || { bouton: () => '', bandeau: () => '', arreter() {}, repartir() {}, signaler() {}, court: () => '' };
 // Page gardée d'une vieille version avec des fichiers neufs (le quart d'heure après une mise en ligne) : on relit la page une fois.
 if (!F) { let deja = 1; try { deja = sessionStorage.getItem('relue'); sessionStorage.setItem('relue', '1'); } catch {} if (!deja) fetch(location.pathname, { cache: 'reload' }).then(() => location.reload(), () => {}); }
 const lire = (k, max) => { try { const v = JSON.parse(localStorage.getItem(JEU + '-' + k)); return v && (!max || Date.now() - v.ts < max) ? v.v : null; } catch { return null; } };
@@ -120,12 +122,12 @@ const genre = () => S.v === 'un' ? GENRES[L.ph] || '' : S.v === 'jeu' || S.v ===
 const etatPouls = () => ({ ...L, qn: L.i + 1, tot: L.tot, m: M.multDe(L.i + 1, L.tot), r: L.i, t: 99, tm: 1, st_: L.et.length });
 const pouls = s => { const moi = J && s.pl.find(p => p.k === J.k), der = s.st >= s.st_ - 1; return {
   jeu: JEU + s.g, role: S.v === 'un' ? 'un' : S.v === 'tele' ? 'tele' : H ? 'hote' : 'joueur', type: genre(), ecran: [s.ph, s.r, s.st, s.si, s.sb].join(),
-  n: s.pl.filter(p => !p.g).length, t: s.t, tm: s.tm, m: s.m, qn: s.qn, etape: s.st, moi: !!moi, fini: !!moi?.ok,
+  n: s.pl.filter(p => !p.g).length, t: s.pz ? 99 : s.t, tm: s.tm, m: s.m, qn: s.qn, etape: s.st, moi: !!moi, fini: !!moi?.ok,
   gagnante: s.ph === 'devoile' && der && s.rv?.some(x => x.g), suspense: false, double_: F.t(langue, 'double'), final_: F.t(langue, 'finale') }; };
 function direct(s) {   // ce qui bouge chaque seconde, sans redessiner
   const mettre = (k, x) => app.querySelectorAll(`[data-l="${k}"]`).forEach(e => { if (e.textContent !== x) e.textContent = x; });
   const la = s.pl.filter(p => !p.g && !p.w), faits = la.filter(p => p.ok).length;
-  mettre('t', brut('reste', { n: s.t }));
+  mettre('t', s.pz ? Z.court(langue) : brut('reste', { n: s.t })); app.classList.toggle('fx-gele', !!s.pz); Z.signaler(s.g, s.pz);
   mettre('faits', brut('faites', { n: faits, total: la.length }));
   mettre('votes', brut('votes_faits', { n: faits, total: la.length })); F.suivre(app, pouls(s));
   const b = app.querySelector('#n-barre'); if (b) b.style.width = Math.min(100, 100 * s.t / (s.tm || 1)) + '%';
@@ -264,7 +266,10 @@ const confirmation = () => S.sur === true ? question('quitter') : S.sur === 'c' 
 // Même bouton que dans les autres jeux : lien simple à l'accueil, et à la fin, on demande avant de laisser la gang.
 const versFolleries = () => R.surClaude || options.quitter ? '' : S.sur === 'f' ? question('folleries_oui') : btn('folleries', 'b_folleries', 'v-clair');
 const autreVersion = () => { const l = H.pl.filter(p => p.ov && !p.g).map(p => p.n); return l.length ? `<div class="v-carte v-sur"><p>${t('version_h', { n: l.length, noms: noms(l) })}</p></div>` : ''; };
-const seul = () => H && !['salon', 'fin'].includes(H.ph) && !H.mq && !H.pl.some(p => !p.g && p.k !== H.moi?.k) ? message('manque', 'seul_texte') : '';
+const seul = () => H && !H.pz && !['salon', 'fin'].includes(H.ph) && !H.mq && !H.pl.some(p => !p.g && p.k !== H.moi?.k) ? message('manque', 'seul_texte') : '';
+const arretable = () => !!H && !H.pz && !['salon', 'fin'].includes(H.ph);
+const bPause = () => arretable() ? Z.bouton(langue, 'v-btn v-petit v-clair') : '';
+const surPause = s => s.pz ? Z.bandeau(langue, { hote: !!H, absents: s.pl.filter(p => p.g).map(p => p.n), cls: 'v-btn' }) : '';
 const message = (a, b, v, boutons = '') => `<section class="v-carte"><h2>${t(a, v)}</h2><p>${t(b, v)}</p>${boutons}</section>`;
 const passer = (k = 'b_passer') => `<div class="v-hote">${btn('h_passer', k, 'v-petit v-clair')}</div>`;
 const suivantHote = s => s.mq ? btn('h_finir', 'b_finir', 'v-pale') : btn('h_passer', prochaineManche(s));
@@ -278,9 +283,10 @@ const envoyeDeja = (s, moi) => J.edite !== cleEcran(s) && !!(moi.ok || reponses(
 
 function vueJeu() {
   const s = J.hs, k = J.k; if (s?.ph === 'fin') J.fin = s; else if (s && s.ph !== 'ferme' && !s.va) J.fin = null;
-  const reste = J.fin && !H ? vueFin(J.fin, k) : ''; let tete = haut(`<span class="v-moi-puce">${esc(J.nom)}</span>${S.sur ? '' : btn('sur', 'quitter', 'v-petit v-clair')}`) + confirmation();
+  const reste = J.fin && !H ? vueFin(J.fin, k) : ''; let tete = haut(`<span class="v-moi-puce">${esc(J.nom)}</span>${S.sur ? '' : bPause() + btn('sur', 'quitter', 'v-petit v-clair')}`) + confirmation();
   if (s && s.ph !== 'ferme' && !H && s.ver !== VERSION) tete += `<div class="v-carte v-sur"><p>${t('version_j')}</p>${btn('recharger', 'b_recharger')}</div>`;
   if (H) tete += autreVersion() + seul();
+  if (s?.pz) tete += surPause(s);
   if (s?.va || !s && J.va && Date.now() - J.va < 600000) return haut(retour()) + vueChange('va_joueur') + reste;
   if (!s && reste) return tete + reste + `<p class="v-note">${t('fin_seule')}</p><div class="v-pile">${versFolleries()}</div>`;
   if (!s) return tete + (J.trouve ? message('hote_parti', 'hote_parti2') : message('introuvable', 'introuvable2', { code: J.code }, `<div class="v-pile">${btn('reessayer', 'b_reessayer')}${btn('autre_code', 'b_autre', 'v-pale')}</div>`));
@@ -320,7 +326,7 @@ ${puces(s.pl)}${enChemin(s)}<p class="v-note">${t('joueurs_n', { n })}. ${manque
 }
 // L'écran télé : il tient la partie et la montre à tous, mais il joue pas. Jamais les réponses ni les vraies questions avant leur tour.
 function vueTele(s) {
-  const tete = haut(`<span class="v-moi-puce">${t('code_de', { code: H.c })}</span>${S.sur ? '' : btn('sur', 'quitter', 'v-petit v-clair')}`) + confirmation() + autreVersion() + seul();
+  const tete = haut(`<span class="v-moi-puce">${t('code_de', { code: H.c })}</span>${S.sur ? '' : bPause() + btn('sur', 'quitter', 'v-petit v-clair')}`) + confirmation() + autreVersion() + seul() + surPause(s);
   switch (s.ph) {
   case 'salon': return `${tete}<div class="v-deux">${hero(`<h1>${t('titre')}</h1>`)}<div>${salonHote(s)}</div></div>`;
   case 'repondre': case 'tordre': { const x = s.ph === 'repondre' ? 'tele_rep' : 'tele_tordre'; return `${tete}${etiquette(s)}${minuterie()}${hero(`<h2>${t(x)}</h2>`, `<p>${t(x + '_texte')}</p>`)}${puces(s.pl.filter(p => !p.w), 1)}${passer()}`; }
@@ -428,8 +434,10 @@ function ecouter(pl, o) {
   if (H.ph === 'tordre' && H.to[pl.id] && (x = textes(o.b, H.nq, M.MAX_Q))) H.tw[pl.id] = { q: x, sc: [0, 1].includes(o.sc) ? o.sc : LIBRE };
   if (H.ph === 'vote' && Number.isInteger(o.v) && H.po[o.v] && H.po[o.v].a !== pl.id) H.votes[pl.id] = o.v;
 }
+let gel = 0;
 function tic() {
   if (!H || H.ph === 'salon' || H.ph === 'fin') return;
+  if (H.pz) { if (++gel % 60 === 0) envoye = ''; return pousser(); }   // sur pause; la partie est regardée comme fraîche même après une longue pause
   if (!la().some(p => p.k !== H.moi?.k)) return pousser();        // tout le monde est parti : on met en pause
   if (salle?.enLigne && !salle.enLigne()) return pousser();       // cet appareil a perdu le réseau : le temps des autres arrête
   if (--H.t <= 0) return suite();
@@ -446,8 +454,21 @@ function nouvelleManche() {
   Object.assign(H, { mq: 0, q: Object.fromEntries(ids.map((id, i) => [id, q.slice(i * H.nq, (i + 1) * H.nq)])), rep: {}, to: {}, tw: {}, po: [], votes: {}, rv: [], et: [], st: 0, si: 0, sb: 0 });
   H.pl.forEach(p => { p.d = 0; }); phase('repondre', T_REPONDRE[H.nq - 1]); pousser();
 }
-// Le temps de lire à voix haute : la question, puis un silence, puis la réponse.
-const tempsBulle = () => { const [q, r] = H.po[H.si].x[(H.sb - 1) >> 1]; return H.sb % 2 ? Math.min(9, Math.max(4, 2 + Math.ceil(q.length / 14))) : Math.min(7, Math.max(4, 3 + Math.ceil(r.length / 16))); };
+/* Le temps suit tout ce qu'il y a à lire à l'écran : le lieu, « Le douanier demande à Alex », la question et la réponse.
+   Avant, l'étalage comptait juste les mots écrits par les joueurs, et le vote durait 45 s même pour la finale, qui a deux fois plus de texte.
+   Le vote ferme de toute façon 3 s après que tout le monde a voté : ce temps-là compte seulement pour ceux qui lisent encore. */
+const demandeDe = p => { const sc = p.sc == null ? null : scenes(H.cat)[p.sc]; return brut('demande', { qui: sc ? sc[1] : brut('on'), nom: nomPo(p) }).length; };
+const nomPo = p => p.d == null ? brut('bete') : H.pl.find(x => x.id === p.d)?.n || '';
+const lieuDe = p => p.sc == null ? 0 : scenes(H.cat)[p.sc][0].length;
+const borner = (n, min, max) => Math.min(max, Math.max(min, Math.ceil(n)));
+function tempsBulle() {   // à voix haute, avec le ton (13 lettres par seconde), et un silence pour rire après la réponse
+  const p = H.po[H.si], [q, r] = p.x[(H.sb - 1) >> 1];
+  return H.sb % 2 ? borner(2.5 + ((H.sb === 1 ? lieuDe(p) : 0) + demandeDe(p) + q.length) / 13, 6, 16) : borner(3 + (nomPo(p).length + r.length) / 13, 5, 9);
+}
+function tempsVote() {   // dans sa tête, en faisant défiler l'écran, puis choisir : 11 lettres par seconde, 9 pour les P'tits tannants
+  const lettres = H.po.reduce((n, p) => n + lieuDe(p) + p.x.reduce((k, [q, r]) => k + demandeDe(p) + q.length + nomPo(p).length + r.length, 0), 0);
+  return borner(15 + 2 * H.po.length + lettres / (H.cat === 'k' ? 9 : 11), VOTE_MIN, VOTE_MAX);
+}
 function suite() {
   if (H.ph === 'repondre') {
     for (const id in H.rep) H.rep[id] = finirRep(H.rep[id], H.q[id], H.pl);
@@ -459,7 +480,7 @@ function suite() {
     if (!Object.keys(H.tw).length) return sansRien();
     H.po = batir(Object.keys(H.to), H.to, H.tw, H.cat, H.pl); H.si = 0; H.sb = 1; phase('etaler', 0); H.t = H.tm = tempsBulle();
   } else if (H.ph === 'etaler') {
-    if (H.sb < H.nq * 2) H.sb++; else if (H.si < H.po.length - 1) { H.si++; H.sb = 1; } else { phase('vote', T_VOTER + 3 * Math.max(0, H.po.length - 5)); return pousser(); }
+    if (H.sb < H.nq * 2) H.sb++; else if (H.si < H.po.length - 1) { H.si++; H.sb = 1; } else { phase('vote', tempsVote()); return pousser(); }
     H.t = H.tm = tempsBulle();
   } else if (H.ph === 'vote') {
     const d = M.depouiller(H.po, H.votes, M.multDe(H.qn, H.tot)); H.pl.forEach(p => { p.d = d.delta[p.id] || 0; });
@@ -475,7 +496,7 @@ function sansRien() { H.rv = []; H.po = []; H.vide = H.r; phase('points', T_POIN
 /* Ce que tout le monde reçoit. L'auteur et la vraie question d'une moquerie partent seulement au dévoilement. */
 function etat() {
   const f = { repondre: H.rep, tordre: H.tw, vote: H.votes }[H.ph] || {}, joue = { repondre: H.q, tordre: H.to }[H.ph];
-  const s = { c: H.c, ver: VERSION, g: H.g, k: H.cat, ph: H.ph, r: H.r, qn: H.qn, tot: H.tot, m: M.multDe(H.qn, H.tot), t: Math.max(0, H.t), tm: H.tm,
+  const s = { c: H.c, ver: VERSION, g: H.g, k: H.cat, ph: H.ph, r: H.r, qn: H.qn, tot: H.tot, m: M.multDe(H.qn, H.tot), t: Math.max(0, H.t), tm: H.tm, ...(H.pz && { pz: 1 }),
     pl: H.pl.map(p => ({ k: p.k, i: p.id, n: p.n, s: p.s, ...(p.d && H.ph === 'points' && { d: p.d }), ...(p.g && { g: 1 }), ...(f[p.id] !== undefined && !p.e && { ok: 1 }), ...(joue && !joue[p.id] && { w: 1 }), ...(H.ph === 'vote' && H.po.some(x => x.a === p.id) && { m: H.po.findIndex(x => x.a === p.id) }) })) };
   if (Object.keys(H.ref).length) s.ref = H.ref;
   const montrer = (i, tout) => { const { a, v, ...p } = H.po[i]; return [i, tout ? { ...p, a, v } : p]; };
@@ -533,6 +554,7 @@ async function joindre(code, nom, avant) {
       if (s.g !== J.g) { if (J.g) { J.rep = {}; J.brouillon = null; } J.g = s.g; garderJ(); salle.presence({ g: J.g || null, ...(!J.rep.r && { o: null }) }).catch(() => {}); }
     }
     if (h) J.trouve = true; else if (!J.trouve) return;
+    if (J.hs?.pz) garderJ();   // une longue pause fait pas vieillir la reprise
     if (S.v === 'attente') { S.v = 'jeu'; garderRetour(); }
     if (S.v === 'jeu') { if (J.hs) suivre(J.hs); dessiner(); if (J.hs) envoiAuto(J.hs); }
   });
@@ -551,6 +573,7 @@ function envoyer(patch) {
 function donner(l, sc) { const s = J.hs; J.edite = ''; J.brouillon = null; S.err = S.idee = ''; envoyer(s.ph === 'repondre' ? { a: l, e: 0 } : { b: l, sc, e: 0 }); }
 // Le temps achève : ce qui est écrit part tout seul, même à moitié.
 function envoiAuto(s) {
+  if (s.pz) return;
   if (s.ph !== 'repondre' && s.ph !== 'tordre' || s.t > 2 || J.brouillon?.r !== cleEcran(s) || !J.brouillon.t.some(x => x?.trim())) return;
   const moi = moiDans(s); if (moi && !moi.w && !envoyeDeja(s, moi)) donner(Array.from({ length: s.ph === 'repondre' ? s.q[moi.i].length : s.to[moi.i].x.length }, (_, i) => J.brouillon.t[i]?.trim() || ''), J.brouillon.sc ?? 0);
 }
@@ -633,8 +656,10 @@ const GESTES = {
   h_cat(i, v) { H.cat = S.cat = v; pousser(); },
   h_partir: partir,
   // Pendant l'écriture, on laisse 2 s pour que ce qui est commencé parte. Un deuxième toucher coupe pas ça.
-  h_passer() { if (H.ph !== 'repondre' && H.ph !== 'tordre') return suite(); if (H.t > 2) { H.t = 2; H.tr = 0; pousser(); } else if (seul() || salle?.enLigne && !salle.enLigne()) suite(); },
-  h_finir() { finir(); },
+  pause() { if (!arretable()) return; Z.arreter(H); pousser(); },
+  repartir() { if (!H?.pz) return; Z.repartir(H); recevoir(); },
+  h_passer() { if (H.pz) return; if (H.ph !== 'repondre' && H.ph !== 'tordre') return suite(); if (H.t > 2) { H.t = 2; H.tr = 0; pousser(); } else if (seul() || salle?.enLigne && !salle.enLigne()) suite(); },
+  h_finir() { if (!H.pz) finir(); },
   h_encore() { H.ph = 'salon'; H.pl = la(); H.pl.forEach(p => { p.s = p.d = 0; }); pousser(); },
   lieu(i) { noterBrouillon(b => { b.sc = i; }); dessiner(); },
   idee() { const avant = S.idee; do S.idee = idee(L ? L.cat : J.hs.k); while (S.idee === avant); dessiner(); },
@@ -653,7 +678,7 @@ const GESTES = {
   un_quitter() { L = S.so = null; garder('un', null); actif(''); aller('accueil'); }
 };
 const doigt = e => e.isTrusted || self.FOLLERIES_DOIGT;
-app.addEventListener('click', e => { if (H || J || L) eveil(); const b = e.target.closest('[data-a]'); if (b && doigt(e) && Date.now() - neufA < 350) return; if (b && !b.disabled) GESTES[b.dataset.a]?.(+b.dataset.i, b.dataset.i); });
+app.addEventListener('click', e => { if (H || J || L) eveil(); const b = e.target.closest('[data-a]'); if (b && b.dataset.a !== 'pause' && doigt(e) && Date.now() - neufA < 350) return; if (b && !b.disabled) GESTES[b.dataset.a]?.(+b.dataset.i, b.dataset.i); });
 F.installer(app);
 app.addEventListener('input', e => { if (e.target.classList.contains('v-champ')) noterBrouillon(b => { b.t[+e.target.dataset.n] = e.target.value; }); });
 app.addEventListener('keydown', e => {   // Entrée passe à la case suivante, ou envoie
