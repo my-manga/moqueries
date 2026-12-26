@@ -23,6 +23,14 @@ La dernière manche est la **grande entrevue** : deux réponses de la même pers
 - Un seul téléphone : en recevant le cell, on répond à sa question puis on tord la réponse du précédent. Ça fait n + 1 passes au lieu de 2 n, plus le vote.
 - Si la gang tombe à moins de 3, la partie attend au pointage.
 
+## Pause, « Je reviens » et rythme
+
+Pareil dans tous les jeux (`js/temps.js`, `langues/temps.fr-CA.js`, fin de `finition.css`).
+
+- **Pause** : l'hôte arrête le temps pour tout le monde (bouton à deux barres, en haut) et repart quand il veut, avec au moins 10 s devant lui. Les réponses et les votes passent quand même pendant ce temps-là.
+- **Je reviens** : un joueur se retire un moment (bouton au bas de son écran). La partie continue sans l'attendre; son nom, sa place et ses points l'attendent.
+- **Rythme** : Relax, Normal ou Vite, choisi au salon et retenu pour tous les jeux. Vite raccourcit surtout l'écriture, jamais le vote.
+
 ## Fichiers
 
 - `langues/fr-CA.js` : tous les textes, le titre, les questions, les lieux et les idées. Autre langue : copier, traduire, changer la clé, ajouter une ligne `<script>`.
