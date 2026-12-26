@@ -1,16 +1,16 @@
-/* Look de Moqueries : rose bonbon, bulles de bande dessinée, étiquettes jaunes. La question est noire, la réponse est rose. Tout est sous .moq. */
+/* Look de Moqueries : rose bonbon (couleurs « Soirée » de la page Folleries), bulles de bande dessinée, étiquettes lime. La question est noire, la réponse est rose. Tout est sous .moq. */
 :root{color-scheme:light dark}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.moq{--champ:#fff;--fond:#ff9cc0;--tache:#ff88b2;--encre:#20121c;--papier:#ffffff;--texte:#20121c;--doux:#6a4a5c;--trait:#20121c;
---noir:#20121c;--rose:#ff9cc0;--jaune:#ffd400;--rouge:#ff4b2b;--bouton:#20121c;--surbouton:#ffffff;--err:#b3142a;--titre:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
+.moq{--champ:#fff;--fond:#ff86bf;--tache:#fb74b3;--encre:#1d0b45;--papier:#ffffff;--texte:#1d0b45;--doux:#5b5180;--trait:#1d0b45;
+--noir:#1d0b45;--rose:#ff86bf;--jaune:#d6e83e;--rouge:#5a2bd8;--bouton:#1d0b45;--surbouton:#ffffff;--err:#b3142a;--titre-jeu:#1d0b45;--alerte:#8f0f3a;--titre:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
 position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--fond);color:var(--encre);font:500 17px/1.45 Karla,system-ui,sans-serif;padding:14px max(16px,calc(50vw - 270px)) 40px;overflow-x:clip}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .moq{--champ:#1d0614;--fond:#4a0f33;--tache:#3b0a28;--encre:#ffe9f1;--papier:#2a0a1e;--texte:#fff1f6;--doux:#e3b3c8;--trait:#ff9cc0;--bouton:#ff9cc0;--surbouton:#20121c;--err:#ffb3bd}}
-:root[data-theme=dark] .moq{--champ:#1d0614;--fond:#4a0f33;--tache:#3b0a28;--encre:#ffe9f1;--papier:#2a0a1e;--texte:#fff1f6;--doux:#e3b3c8;--trait:#ff9cc0;--bouton:#ff9cc0;--surbouton:#20121c;--err:#ffb3bd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .moq{--champ:#190a3d;--fond:#190a3d;--fx-ligne:#a98bff;--tache:#22104f;--encre:#ffffff;--papier:#2f1a63;--texte:#ffffff;--doux:#c9bdf0;--trait:#ff86bf;--rouge:#d6e83e;--bouton:#ff86bf;--surbouton:#1d0b45;--err:#ffb3bd;--titre-jeu:#ff86bf;--alerte:#ff9a8a}}
+:root[data-theme=dark] .moq{--champ:#190a3d;--fond:#190a3d;--fx-ligne:#a98bff;--tache:#22104f;--encre:#ffffff;--papier:#2f1a63;--texte:#ffffff;--doux:#c9bdf0;--trait:#ff86bf;--rouge:#d6e83e;--bouton:#ff86bf;--surbouton:#1d0b45;--err:#ffb3bd;--titre-jeu:#ff86bf;--alerte:#ff9a8a}
 .moq::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--tache);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cpath d='M30 40h110a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22H86l-30 30 4-30H30A22 22 0 0 1 8 106V62a22 22 0 0 1 22-22zM250 130h108a24 24 0 0 1 24 24v36a24 24 0 0 1-24 24h-22l6 28-32-28h-60a24 24 0 0 1-24-24v-36a24 24 0 0 1 24-24zM70 290h76a20 20 0 0 1 20 20v28a20 20 0 0 1-20 20h-16l6 26-28-26H70a20 20 0 0 1-20-20v-28a20 20 0 0 1 20-20zM262 350h86a22 22 0 0 1 22 22v34a22 22 0 0 1-22 22h-46l-28 28 2-28h-14a22 22 0 0 1-22-22v-34a22 22 0 0 1 22-22zM250 20h50a16 16 0 0 1 16 16v16a16 16 0 0 1-16 16h-12l-20 18 2-18h-20a16 16 0 0 1-16-16V36a16 16 0 0 1 16-16zM60 440h72a18 18 0 0 1 18 18v16a18 18 0 0 1-18 18H60a18 18 0 0 1-18-18v-16a18 18 0 0 1 18-18z'/%3E%3C/svg%3E");-webkit-mask:var(--m) 0 0/400px 520px;mask:var(--m) 0 0/400px 520px}
 .moq *{box-sizing:border-box;min-width:0}
 .moq :is(h1,h2,p,ul,ol){margin:0;padding:0}
 .moq :is(h1,h2),.v-marque,.v-geant,.v-rang{font-family:var(--titre);font-weight:400;line-height:1.08}
-.moq h1{font-size:54px;font-size:clamp(50px,16vw,78px)}
+.moq h1{color:var(--titre-jeu);font-size:54px;font-size:clamp(50px,16vw,78px)}
 .moq h2{font-size:27px}
 .moq .v-h2{margin:22px 0 14px}
 .v-serre{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}.v-serre small{font:700 16px/1.2 Karla,system-ui,sans-serif}
@@ -72,7 +72,7 @@ a.v-btn{text-align:center;text-decoration:none}
 .v-lieux button{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;min-height:48px;padding:9px 14px;border:0;border-radius:12px;background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--doux);font:500 16px/1.25 Karla,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
 .v-lieux b{font-weight:800}.v-lieux small{font-size:15px}
 .moq .v-idee{margin-top:14px!important;padding:12px 14px;border-radius:12px;background:var(--jaune);color:var(--noir);font-weight:700}
-/* une moquerie : le lieu sur une étiquette jaune, la question en noir, la réponse en rose */
+/* une moquerie : le lieu sur une étiquette lime, la question en noir, la réponse en rose */
 .v-potin{position:relative;display:block;width:100%;background:var(--papier);color:var(--texte);border:0;border-radius:24px;padding:16px 16px 18px;font:500 16px/1.35 Karla,system-ui,sans-serif;text-align:left}
 button.v-potin{cursor:pointer;touch-action:manipulation}
 .v-lieu{display:table;max-width:100%;background:var(--jaune);color:var(--noir);font-weight:800;font-size:16px;line-height:1.2;border-radius:6px 6px 12px 12px;padding:7px 14px 8px 30px;margin:0 0 12px -4px;transform:rotate(-1.5deg);position:relative}
@@ -82,7 +82,7 @@ button.v-potin{cursor:pointer;touch-action:manipulation}
 .v-mots{display:block;font-weight:800;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
 .v-q{background:var(--noir);color:#fff;border-bottom-left-radius:4px}
 .v-r{background:var(--rose);color:var(--noir);border-bottom-right-radius:4px;margin-left:auto}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .v-q{background:#fff;color:#20121c}}:root[data-theme=dark] .v-q{background:#fff;color:#20121c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .v-q{background:#fff;color:#1d0b45}}:root[data-theme=dark] .v-q{background:#fff;color:#1d0b45}
 .v-gros{min-height:260px;padding:20px 18px 24px;border-radius:30px}
 .v-gros .v-mots{font:400 27px/1.18 var(--titre)}
 .v-gros .v-lieu{font-size:18px}
@@ -114,7 +114,7 @@ button.v-potin{cursor:pointer;touch-action:manipulation}
 .v-tableau .v-premier{background:var(--noir);color:#fff;font-size:20px}
 .v-tableau .v-moi{box-shadow:inset 0 0 0 3px var(--rose)}
 .v-rang{flex:0 0 1.5em;font-size:20px}.v-nom{flex:1;overflow-wrap:anywhere}.v-tot{white-space:nowrap;font-variant-numeric:tabular-nums}
-.v-prix{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.moq .v-prix{margin-top:14px}.v-prix{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .v-prix li{background:var(--jaune);color:var(--noir);border-radius:8px 8px 24px 24px;padding:16px 16px 18px;text-align:center}
 .v-prix :is(span,b,small){display:block;overflow-wrap:anywhere}.v-prix span{font-weight:700}.v-prix b{font:400 29px/1.1 var(--titre);margin:6px 0}.v-prix small{font-size:15px}
 /* l'écran télé */
@@ -136,7 +136,7 @@ button.v-potin{cursor:pointer;touch-action:manipulation}
 .v-marque,.v-haut .v-btn{flex:none}
 .moq [aria-busy=true]{opacity:.6}
 /* finition commune : les couleurs de Moqueries */
-.moq{--fx-accent:var(--jaune);--fx-sur-accent:var(--noir);--fx-carte:var(--papier);--fx-encre:var(--texte);--fx-creux:color-mix(in srgb,var(--texte) 7%,var(--papier));--fx-sol:var(--fond);--fx-alerte:var(--rouge);--fx-titre:var(--titre)}
+.moq{--fx-accent:var(--jaune);--fx-sur-accent:var(--noir);--fx-carte:var(--papier);--fx-encre:var(--texte);--fx-creux:color-mix(in srgb,var(--texte) 7%,var(--papier));--fx-sol:var(--fond);--fx-alerte:var(--alerte);--fx-titre:var(--titre)}
 .v-petithero .v-bete{width:min(150px,40vw);margin-bottom:0}
 .v-bas .fx-jeton{vertical-align:middle}.v-bas .fx-votants{margin-top:6px}.v-votes-n{font-weight:800}
 
