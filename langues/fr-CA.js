@@ -3,19 +3,19 @@
    puis ajouter une ligne <script src="langues/XX.js"> dans index.html. Aucun autre code à toucher.
    - {x} : valeur insérée par le jeu.   - « a|b » : singulier|pluriel, choisi selon {n}.
    - Trois listes par catégorie : a = entre adultes, b = les deux, k = P'tits tannants seulement (rien de sexuel, d'alcool, de violence ou de morbide).
-     questions : une par ligne, « question|réponse de la vache ». Une bonne question banale se répond en quelques mots, sans répéter le sujet
+     questions : une par ligne, « question|réponse de la mascotte ». Une bonne question banale se répond en quelques mots, sans répéter le sujet
        (« Je le mets au chemin »), pour que la réponse se torde bien. 90 et 50 caractères au plus. Rien sur le corps, la santé ou les origines.
      scenes : « lieu|qui pose la question ». Le jeu écrit « {qui} demande à {nom} ».
      idees : des questions tordues qui marchent avec n'importe quelle réponse (« Qu’est-ce que t’as dit au juge? »). */
-(self.VACHERIES_LANGUES = self.VACHERIES_LANGUES || {})['fr-CA'] = {
+(self.MOQUERIES_LANGUES = self.MOQUERIES_LANGUES || {})['fr-CA'] = {
 nom: 'Français (Québec)',
 nombre: 'fr-CA',
 pluriel: n => n > 1 ? 1 : 0,
-codes: ['ETABLE','CLOCHE','MEUGLE','FOIN','SABOT','TRAITE','BOUSE','LAITIER','RUMINE','VEAU','CREME','GRANGE','CLOTURE','TROUPEAU','PINTE','FROMAGE'],
+codes: ['GRIMACE','RICANEUX','BAVEUX','TAQUIN','PATATE','FRITE','CASSEAU','PLUME','CLOWN','POUTINE','PICOSSE','COQUIN','FARCE','BEBETTE','GAZOU','PIRATE'],
 ui: {
-titre: 'Vacheries',
+titre: 'Moqueries',
 accroche: 'Ta réponse est ben normale. La question que les autres vont y coller, pas mal moins.',
-mascotte: 'Une vache baveuse avec une casquette croche et une dent en or',
+mascotte: 'Un alpaga caramel à face blanche, le toupet sur l’œil, un sourire en coin et un brin de foin',
 b_tele: 'Créer une partie (écran télé)',
 b_creer: 'Créer une partie, tout le monde sur son cell',
 b_joindre: 'Rejoindre avec un code',
@@ -25,10 +25,10 @@ comment: 'Comment on joue',
 regles: [
   'Tu réponds pour vrai à une question ben ordinaire. Exemple : « Qu’est-ce que tu fais avec un vieux divan? » « Je le mets au chemin. »',
   'Quelqu’un d’autre reçoit juste ta réponse, pis invente une autre question. « Comment tu règles ça quand ta belle-mère reste trop longtemps? »',
-  'On étale toutes les vacheries devant la gang, avec les vrais noms.',
+  'On étale toutes les moqueries devant la gang, avec les vrais noms.',
   'On vote pour la plus drôle, sans savoir qui l’a écrite. Pas le droit de voter pour la tienne!'
 ],
-regles_plus: 'Chaque vote donne 500 points à celui qui a fait la vacherie, pis 250 à sa victime. La 2e moitié vaut double. La finale est une grande entrevue : deux réponses à tordre, points triples. De 3 à 10 joueurs.',
+regles_plus: 'Chaque vote donne 500 points à celui qui a fait la moquerie, pis 250 à sa victime. La 2e moitié vaut double. La finale est une grande entrevue : deux réponses à tordre, points triples. De 3 à 10 joueurs.',
 essai_prive: 'C’est la page d’essai privée. Pour l’essayer tout de suite, jouez sur un seul téléphone.', b_site: 'Ouvrir le site du jeu',
 prive: 'Sur cette page d’essai, chaque joueur doit être connecté à un compte Claude et avoir accès à la page.',
 relais: 'Les noms et les réponses passent par des serveurs de messages publics. Écris rien de confidentiel.',
@@ -50,7 +50,7 @@ e_module: 'La connexion entre les cells marche pas ici. Vérifie Internet, ou jo
 e_salle: 'La partie a pas pu s’ouvrir. Vérifie Internet pis réessaie.',
 e_joindre: 'Pas capable de rejoindre la partie. Vérifie Internet pis réessaie.',
 // attente
-ouverture: 'On ouvre la barrière…', connexion: 'On cherche la partie {code}…',
+ouverture: 'On aiguise nos langues…', connexion: 'On cherche la partie {code}…',
 // salon
 salon_titre: 'Fais embarquer ta gang',
 salon_qr: 'Scannez avec votre cell, ou allez sur {site} pis entrez ce code :', qr: 'Code QR pour rejoindre la partie',
@@ -69,38 +69,38 @@ rep_ph: 'Ta vraie réponse', b_envoyer: 'Envoyer',
 envoyee: 'C’est envoyé!', b_changer: 'Changer ce que j’ai écrit',
 rep_attente: 'Ta réponse s’en va chez quelqu’un qui te veut pas juste du bien.',
 tele_rep: 'Répondez pour vrai sur vos cells', tele_rep_texte: 'Chacun a sa question, ben ordinaire. Pour l’instant.',
-// 2. la vacherie
-tordre_titre: 'Fais ta vacherie', tordre_texte: 'Invente la question qui donne l’air fou à {nom}.', tordre_texte2: '{nom} a répondu deux fois. Fais-en une entrevue qui dérape.',
+// 2. la moquerie
+tordre_titre: 'Fais ta moquerie', tordre_texte: 'Invente la question qui donne l’air fou à {nom}.', tordre_texte2: '{nom} a répondu deux fois. Fais-en une entrevue qui dérape.',
 tordre_k: 'Le but, c’est de faire rire tout le monde, {nom} aussi.',
 qui_demande: 'Qui pose la question?', libre: 'N’importe qui', libre_lieu: 'Question libre',
 question_a: 'Ta question pour {nom}', question_1: 'Première question', question_2: 'Deuxième question', question_ph: 'Écris la fausse question',
 b_idee: 'J’ai pas d’idée', idee: 'Inspire-toi de ça : « {idee} »',
-tordre_attente: 'On attend les autres vacheries.',
-tele_tordre: 'Inventez la question sur vos cells', tele_tordre_texte: 'Vous avez la réponse de quelqu’un d’autre. Soyez vaches.',
+tordre_attente: 'On attend les autres moqueries.',
+tele_tordre: 'Inventez la question sur vos cells', tele_tordre_texte: 'Vous avez la réponse de quelqu’un d’autre. Soyez baveux.',
 // 3. on étale
-etale_titre: 'On étale ça', etale_sur: 'Vacherie {i} de {n}', demande: '{qui} demande à {nom}', on: 'On', vache: 'la vache',
+etale_titre: 'On étale ça', etale_sur: 'Moquerie {i} de {n}', demande: '{qui} demande à {nom}', on: 'On', bete: 'Ti-Foin l’alpaga',
 lisez: 'Lisez-la à voix haute, avec le ton.',
-b_reponse: 'Voir la réponse', b_question: 'Question suivante', b_suivante: 'Vacherie suivante', b_vote: 'On vote', b_passer: 'Passer à la suite',
+b_reponse: 'Voir la réponse', b_question: 'Question suivante', b_suivante: 'Moquerie suivante', b_vote: 'On vote', b_passer: 'Passer à la suite',
 // 4. le vote
 vote_titre: 'Laquelle est la plus drôle?', la_tienne: 'La tienne', parle_de_toi: 'Ça parle de toi', votes_faits: '{n} vote sur {total}|{n} votes sur {total}',
 vote_ok: 'Vote enregistré. Tu peux encore changer d’idée.', tele_voter: 'Votez pour la plus drôle sur vos cells!',
-charge: 'Les vacheries s’en viennent…',
+charge: 'Les moqueries s’en viennent…',
 // 5. le dévoilement
-devoile: 'Qui a osé?', par: 'Vacherie signée {nom}', vraie: 'La vraie question', vraies: 'Les vraies questions', votes_de: 'Votes : {noms}', aucun_vote: 'Aucun vote', votes_n: '{n} vote|{n} votes',
-gagnante: 'La plus drôle', gagnante_egal: 'Égalité! En voici une des {n}', rien_ecrit: 'Personne a rien écrit. La vache est déçue.',
+devoile: 'Qui a osé?', par: 'Moquerie signée {nom}', vraie: 'La vraie question', vraies: 'Les vraies questions', votes_de: 'Votes : {noms}', aucun_vote: 'Aucun vote', votes_n: '{n} vote|{n} votes',
+gagnante: 'La plus drôle', gagnante_egal: 'Égalité! En voici une des {n}', rien_ecrit: 'Personne a rien écrit. Ti-Foin l’alpaga est déçu.',
 victime_pts: '{nom} encaisse {n} points pour s’être fait avoir.',
 // les points
 pointage: 'Pointage', b_manche: 'Manche suivante', b_finale: 'Voir le gagnant', b_points: 'Voir le pointage', b_suivant: 'Suivant', b_entrevue: 'Passer à la grande entrevue',
 mene: 'Tu mènes!', egal_tete: 'Égalité en tête!', rang: 'T’es {n}e', gain: '+{n} cette manche.', gain_0: 'Aucun point cette fois.', total: 'Total : {n}',
 gagne: '{noms} gagne!', egalite: 'Égalité : {noms}!', et: ' et ',
-prix_langue: 'La pire langue sale', prix_victime: 'La victime de la soirée', prix_langue_n: '{n} vote pour ses vacheries|{n} votes pour ses vacheries', prix_victime_n: '{n} vote sur son dos|{n} votes sur son dos',
-palmares: 'Les pires vacheries de la soirée',
+prix_langue: 'La pire langue sale', prix_victime: 'La victime de la soirée', prix_langue_n: '{n} vote pour ses moqueries|{n} votes pour ses moqueries', prix_victime_n: '{n} vote sur son dos|{n} votes sur son dos',
+palmares: 'Les pires moqueries de la soirée',
 b_rejouer: 'Rejouer, même gang', attente_rejouer: 'L’hôte peut repartir une partie avec la même gang.',
 manque: 'On attend du monde', manque_texte: 'Ça prend au moins 3 joueurs pour continuer. La partie reprend dès que la gang revient.', b_finir: 'Finir la partie ici',
 // un seul cell
 passe: 'Passe le cell à', regardez: 'Les autres, regardez ailleurs!', cest_moi: 'C’est moi',
 passe_rep: 'Tu vas répondre à une question.', passe_deux: 'Tu vas répondre à une question, pis en inventer une.', passe_tordre: 'Tu vas inventer une question.',
-un_etale: 'Tout le monde a passé', un_etale_texte: 'Mettez le cell au milieu. Quelqu’un lit chaque vacherie à voix haute.', b_etaler: 'On étale ça',
+un_etale: 'Tout le monde a passé', un_etale_texte: 'Mettez le cell au milieu. Quelqu’un lit chaque moquerie à voix haute.', b_etaler: 'On étale ça',
 vote_de: '{nom} vote',
 // connexion
 version_j: 'Ton cell pis celui de l’hôte ont pas la même version du jeu. Rechargez la page sur les deux.', b_recharger: 'Recharger',

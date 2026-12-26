@@ -1,12 +1,13 @@
-/* Vacheries : affichage et déroulement. S'installe dans n'importe quel élément :
-   Vacheries.monter(element, { langue, quitter }) — même forme que les autres jeux, prêt pour un menu commun.
+/* Moqueries : affichage et déroulement. S'installe dans n'importe quel élément :
+   Moqueries.monter(element, { langue, quitter }) — même forme que les autres jeux, prêt pour un menu commun.
    Le nom affiché vient de langues/ (titre). Une manche : repondre → tordre → etaler → vote → devoile → points. */
 (() => {
-const M = self.VacheriesMoteur, R = self.FolleriesReseau, C = self.FolleriesCorrection || { charger() {}, corriger: x => x }, LANGUES = self.VACHERIES_LANGUES, VACHE = self.VacheriesDessin;
-const JEU = 'vacheries', T_REPONDRE = [60, 80], T_TORDRE = [90, 130], T_VOTER = 45, T_POINTS = 25, T_ETAPE = 7, T_GAGNANTE = 11, REPRISE = 30 * 60000;
+const M = self.MoqueriesMoteur, R = self.FolleriesReseau, C = self.FolleriesCorrection || { charger() {}, corriger: x => x }, LANGUES = self.MOQUERIES_LANGUES, BETE = self.MoqueriesDessin;
+// SALLE : nom du canal entre les cells. Resté à l'ancien nom du jeu, pour qu'une partie ouverte pendant le changement de nom continue.
+const JEU = 'moqueries', SALLE = 'vacheries', T_REPONDRE = [60, 80], T_TORDRE = [90, 130], T_VOTER = 45, T_POINTS = 25, T_ETAPE = 7, T_GAGNANTE = 11, REPRISE = 30 * 60000;
 const LONGUEURS = [4, 7, 10], CATEGORIES = ['a', 'k'], LIBRE = 2;   // LIBRE : 3e choix de lieu, la question libre
 const VERSION = '2026-12-25-10';   // à changer à chaque mise en ligne qui touche aux échanges entre cells ou à l'ordre des lieux
-const SITE_PUBLIC = 'https://my-manga.github.io/vacheries/';
+const SITE_PUBLIC = 'https://my-manga.github.io/moqueries/';
 const FOLLERIES = 'https://my-manga.github.io/folleries/';
 const PLACE = 3900;               // la page Claude refuse plus de 4096 octets par message
 
@@ -23,7 +24,7 @@ const netCode = s => String(s ?? '').normalize('NFD').toUpperCase().replace(/[^A
 const octets = o => new TextEncoder().encode(JSON.stringify(o)).length;
 
 function monter(app, options = {}) {
-app.classList.add('vac');
+app.classList.add('moq');
 const codesLangue = Object.keys(LANGUES);
 let langue = [options.langue, lire('langue'), navigator.language, codesLangue[0]].map(l => codesLangue.find(c => c === l) || codesLangue.find(c => l && c.slice(0, 2) === l.slice(0, 2))).find(Boolean);
 const D = () => LANGUES[langue];
@@ -43,7 +44,7 @@ let H = null, HE = null;         // partie tenue par cet appareil, et ce qu'elle
 let J = null;                    // ce joueur
 let L = null;                    // partie sur un seul cell
 let part = false, neufA = 0, salle = null, pairs = [], horloge = null, essai = 0, envoye = '', reprisA = 0, tourne = 0;
-let vus = { r: '', m: {} };      // vacheries de la manche reçues jusqu'ici
+let vus = { r: '', m: {} };      // moqueries de la manche reçues jusqu'ici
 
 // ---------- groupe commun : la gang passe d'un jeu à l'autre (js/groupe.js, protocole dans la page Folleries) ----------
 const G = R.surClaude || options.quitter ? null : self.FolleriesGroupe;
@@ -149,15 +150,15 @@ const btn = (a, k, cls = '', plus = '') => `<button type="button" class="v-btn $
 const haut = (droite = '') => `<header class="v-haut"><span class="v-marque">${t('titre')}</span>${droite}${F.bouton(langue)}</header>`;
 const retour = () => btn('accueil', 'menu', 'v-petit v-clair');
 const erreur = () => S.err ? `<p class="v-err" role="alert">${t(S.err)}</p>` : '';
-const hero = (a, b = '') => `<div class="v-hero">${VACHE(esc(brut('mascotte')))}${a}${b}</div>`;
+const hero = (a, b = '') => `<div class="v-hero">${BETE(esc(brut('mascotte')))}${a}${b}</div>`;
 const puces = (pl, suivi) => F.puces(pl.map(p => ({ n: p.n, absent: p.g, moi: !suivi && J && p.k === J.k, fait: suivi && p.ok, attend: suivi && !p.ok })), 'v-puces');
 const etiquette = s => `<p class="v-etiq"><span>${t('manche_sur', { i: s.qn, n: s.tot })}</span><b class="v-m${+s.m || 1}">${t(s.m === 3 ? 'finale' : 'mult', { n: s.m })}</b></p>`;
 const minuterie = () => `<div class="v-minut"><div class="v-barre"><i id="n-barre"></i></div><span data-l="t"></span></div>`;
 const choixLongueur = (a, v) => `<fieldset class="v-long"><legend>${t('longueur')}</legend>${LONGUEURS.map(n => `<button type="button" class="v-btn v-petit ${v === n ? 'v-sel' : 'v-pale'}" aria-pressed="${v === n}" data-a="${a}" data-i="${n}">${t('manches_n', { n })}</button>`).join('')}</fieldset>`;
 const choixCategorie = (a, v = 'a') => `<fieldset class="v-long"><legend>${t('categorie')}</legend>${CATEGORIES.map(c => `<button type="button" class="v-btn v-petit ${v === c ? 'v-sel' : 'v-pale'}" aria-pressed="${v === c}" data-a="${a}" data-i="${c}">${t('cat_' + c)}</button>`).join('')}<p>${t('cat_' + v + '_texte')}</p></fieldset>`;
 
-// Une vacherie : le lieu, puis la question et la réponse en bulles. Elle se lit pareil partout. n : combien de bulles sont montrées.
-const nomDe = (s, id) => id == null ? brut('vache') : s.pl.find(p => p.i === id)?.n || '?';
+// Une moquerie : le lieu, puis la question et la réponse en bulles. Elle se lit pareil partout. n : combien de bulles sont montrées.
+const nomDe = (s, id) => id == null ? brut('bete') : s.pl.find(p => p.i === id)?.n || '?';
 const potinDe = (s, i) => L ? L.po[i] : H ? H.po[i] : vus.r === s.g + s.r ? vus.m[i] : null;
 function dialogue(p, cat, nom, { n = 9, neuf } = {}) {
   const sc = p.sc == null ? null : scenes(cat)[p.sc], bulles = [];
@@ -341,15 +342,15 @@ const noterBrouillon = f => { const b = brouillon(); f(b); if (S.v === 'jeu' && 
 // ---------- déroulement commun (hôte et un seul cell) ----------
 function piger(n, cat) { const x = M.piger(M.deCategorie(D().questions, cat), n, lire('vues-' + langue) || []); garder('vues-' + langue, x.vues); return x.pigees; }
 const corriger = (x, pl) => C.corriger(x, pl.map(p => p.n));
-// Une case laissée vide est remplie par la vache : sa réponse à elle, ou une question passe-partout.
+// Une case laissée vide est remplie par la mascotte : sa réponse à elle, ou une question passe-partout.
 const finirRep = (rep, q, pl) => q.map(([, maison], i) => M.polirRep(corriger(rep[i] || '', pl)) || maison);
 function batir(ids, to, tw, cat, pl) {
   const prises = M.melanger(M.deCategorie(D().idees, cat)).map(x => x[0]);
-  return M.melanger(ids.map(id => { const x = to[id], w = tw[id]; return M.vacherie(w ? id : null, x.d, w && w.sc < LIBRE ? x.sc[w.sc] : null, x.x.map((_, i) => w && M.polirQ(corriger(w.q[i] || '', pl)) || prises.pop()), x.x, x.v); }));
+  return M.melanger(ids.map(id => { const x = to[id], w = tw[id]; return M.moquerie(w ? id : null, x.d, w && w.sc < LIBRE ? x.sc[w.sc] : null, x.x.map((_, i) => w && M.polirQ(corriger(w.q[i] || '', pl)) || prises.pop()), x.x, x.v); }));
 }
 function compter(P, rv) {   // P : H ou L. Les votes de toute la partie, pour les prix de la fin
   const nom = id => P.pl.find(p => p.id === id)?.n || '?', plus = (o, id, n) => { if (id != null && n) o[id] = (o[id] || 0) + n; };
-  for (const x of rv) { const p = P.po[x.i]; plus(P.cv, p.a, x.f.length); plus(P.cd, p.d, x.f.length); if (x.g && p.a != null) P.bons.push({ sc: p.sc, x: p.x, dn: p.d == null ? brut('vache') : nom(p.d), an: nom(p.a), n: x.f.length }); }
+  for (const x of rv) { const p = P.po[x.i]; plus(P.cv, p.a, x.f.length); plus(P.cd, p.d, x.f.length); if (x.g && p.a != null) P.bons.push({ sc: p.sc, x: p.x, dn: p.d == null ? brut('bete') : nom(p.d), an: nom(p.a), n: x.f.length }); }
 }
 const lesPrix = P => [P.cv, P.cd].map(o => { const c = M.champions(o); return c && [c.ids.map(id => P.pl.find(p => p.id === id)?.n).filter(Boolean), c.n]; }).map(x => x?.[0].length ? x : null);
 const meilleures = P => P.bons.slice().sort((a, b) => b.n - a.n).slice(0, 5);
@@ -366,7 +367,7 @@ async function ouvrir(nom, reprise, tele, ap) {
   if (G) H.gr ||= ap?.gr || G.neuf(); if (ap) H.att = { l: ap.pl || [], fin: Date.now() + 45000 };
   for (let i = 0; ; i++) {
     if (!reprise) H.c = ap ? ap.c : M.melanger(D().codes)[0] + (10 + Math.random() * 90 | 0);
-    try { const x = await R.joindre(JEU, H.c, 'hote', { force: !!(reprise || ap) }); if (n !== essai) return x.leave(); salle = x; break; }
+    try { const x = await R.joindre(SALLE, H.c, 'hote', { force: !!(reprise || ap) }); if (n !== essai) return x.leave(); salle = x; break; }
     catch (e) {
       if (n !== essai) return;
       if (e?.code === 'pris' && i < 4) continue;
@@ -469,7 +470,7 @@ function suite() {
 }
 function sansRien() { H.rv = []; H.po = []; H.vide = H.r; phase('points', T_POINTS); pousser(); }
 
-/* Ce que tout le monde reçoit. L'auteur et la vraie question d'une vacherie partent seulement au dévoilement. */
+/* Ce que tout le monde reçoit. L'auteur et la vraie question d'une moquerie partent seulement au dévoilement. */
 function etat() {
   const f = { repondre: H.rep, tordre: H.tw, vote: H.votes }[H.ph] || {}, joue = { repondre: H.q, tordre: H.to }[H.ph];
   const s = { c: H.c, ver: VERSION, g: H.g, k: H.cat, ph: H.ph, r: H.r, qn: H.qn, tot: H.tot, m: M.multDe(H.qn, H.tot), t: Math.max(0, H.t), tm: H.tm,
@@ -485,7 +486,7 @@ function etat() {
   if (H.ph === 'fin') { s.prix = lesPrix(H); s.bons = meilleures(H); while (s.bons.length && octets(s) > PLACE - 60) s.bons.pop(); }
   return s;
 }
-// Page Claude : quand tout entre pas dans un message, on fait la tournée, une poignée de vacheries par seconde. Les cells les gardent au fur et à mesure.
+// Page Claude : quand tout entre pas dans un message, on fait la tournée, une poignée de moqueries par seconde. Les cells les gardent au fur et à mesure.
 function tasser(s, liste) {
   if (!R.surClaude) { s.po = liste; return; }
   s.po = []; let place = PLACE - 60 - octets(s); const n = liste.length; let k = 0;
@@ -510,10 +511,13 @@ async function joindre(code, nom, avant) {
   const n = ++essai;
   aller('attente', { msg: 'connexion', code });
   J = { code, nom, g: avant?.g, k: avant?.k || rid(), rep: { ...avant?.rep, e: 0 }, brouillon: avant?.brouillon, gr: avant?.gr, hs: null, trouve: false };
-  try { const x = await R.joindre(JEU, code, 'joueur'); if (n !== essai) return x.leave(); salle = x; }
+  try { const x = await R.joindre(SALLE, code, 'joueur'); if (n !== essai) return x.leave(); salle = x; }
   catch (e) { if (n !== essai) return; J = null; actif(''); return aller('joindre', { code, nom, err: e?.code === 'module' ? 'e_module' : 'e_joindre' }); }
   const moi = J; actif('j'); garderJ();
-  if (G && salle.clients) lien = G.lier(salle.clients, code, 'joueur', { jeu: JEU, gr: () => moi.gr, hote: () => !!moi.hs && moi.hs.ph !== 'ferme', suivre: x => J === moi && suivreGang(x) });
+  // Un hôte resté sur la page d'avant le changement de nom dit « je suis à vacheries » : c'est la même salle qu'ici, on l'écoute sans partir.
+  const partirAvec = x => { if (J !== moi) return; if (x.j === SALLE) return setTimeout(() => { if (J === moi) lien = brancher(); }, 3000); suivreGang(x); };
+  const brancher = () => G.lier(salle.clients, code, 'joueur', { jeu: JEU, gr: () => moi.gr, hote: () => !!moi.hs && moi.hs.ph !== 'ferme', suivre: partirAvec });
+  if (G && salle.clients) lien = brancher();
   salle.onPeers(c => {
     if (J !== moi) return;
     const h = c.peers.find(p => p.presence?.r === 'h' && M.norm(p.presence.s?.c) === M.norm(code) && Array.isArray(p.presence.s?.pl));
@@ -688,5 +692,5 @@ else if (etait === 'u' && lire('un', REPRISE)) GESTES.reprise_u();
 else if (c) aller('joindre', { code: netCode(c).slice(0, 14), nom: lire('nom') || '' });
 else dessiner();
 }
-self.Vacheries = { monter };
+self.Moqueries = { monter };
 })();

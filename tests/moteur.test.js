@@ -1,13 +1,13 @@
 // node tests/moteur.test.js
 global.self = global; const assert = require('assert'), fs = require('fs'), R = __dirname + '/../';
-require('../langues/fr-CA.js'); require('../js/moteur.js'); const M = VacheriesMoteur, L = VACHERIES_LANGUES['fr-CA'];
+require('../langues/fr-CA.js'); require('../js/moteur.js'); const M = MoqueriesMoteur, L = MOQUERIES_LANGUES['fr-CA'];
 // la banque : bonnes longueurs, aucun double, aucune apostrophe droite, réponses déjà propres
 const tout = ['a', 'b', 'k'].flatMap(c => M.lignes(L.questions[c]).map(x => [c, ...x.split('|')])), vus = new Set();
 for (const [c, q, r, plus] of tout) { assert(q && r && plus === undefined, q); assert(q.endsWith('?') && q.length <= M.MAX_Q, q); assert(r.length <= M.MAX_REP && M.polirRep(r) === r, r + ' / ' + M.polirRep(r)); assert(!vus.has(M.norm(q)), 'double : ' + q); vus.add(M.norm(q)); assert(!/'/.test(q + r)); }
 for (const c of ['a', 'k']) { assert(M.deCategorie(L.questions, c).length >= 110, 'il en faut 110 pour 10 joueurs et 10 manches'); assert(M.deCategorie(L.scenes, c).every(x => x.length === 2)); assert(M.deCategorie(L.idees, c).length >= 20); for (const [i] of M.deCategorie(L.idees, c)) { assert(M.polirQ(i) === i && i.length <= M.MAX_Q, i); } }
 let vues = [], t = []; const A = M.deCategorie(L.questions, 'a'); for (let i = 0; i < Math.ceil(A.length / 10); i++) { const p = M.piger(A, 10, vues); vues = p.vues; t.push(...p.pigees); } assert.equal(new Set(t).size, A.length, 'toute la banque sort avant une répétition'); { const p = M.piger(A, 10, vues); assert(p.pigees.every(x => t.indexOf(x) < 30), 'les plus vieilles reviennent en premier'); assert.equal(p.vues.length, A.length); }
 // textes : toutes les clés utilisées existent, et rien qui traîne
-const src = fs.readFileSync(R + 'js/vacheries.js', 'utf8'), clefs = new Set([...src.matchAll(/'([a-z]+(?:_[a-z0-9_]+)?)'/g)].map(m => m[1]));
+const src = fs.readFileSync(R + 'js/moqueries.js', 'utf8'), clefs = new Set([...src.matchAll(/'([a-z]+(?:_[a-z0-9_]+)?)'/g)].map(m => m[1]));
 for (const re of [/\b(?:t|brut)\('([a-z0-9_]+)'/g, /\bbtn\('[a-z_]+', '([a-z_]+)'/g, /message\('([a-z_0-9]+)'/g, /message\('[a-z_0-9]+', '([a-z_0-9]+)'/g, /rate\('([a-z_]+)'\)/g]) for (const m of src.matchAll(re)) assert(L.ui[m[1]] !== undefined || /_$/.test(m[1]), m[1]);
 for (const k in L.ui) if (!clefs.has(k) && !/^cat_|_texte$|^question_|2$/.test(k) && !src.includes('ui.' + k)) console.log('texte pas utilisé :', k);
 // mise en forme
@@ -16,7 +16,7 @@ assert.equal(M.polirQ('comment tu fais ça'), 'Comment tu fais ça?'); assert.eq
 for (let n = 2; n <= 10; n++) { const ids = Array.from({ length: n }, (_, i) => 'j' + i), faites = {}; for (let m = 0; m < Math.min(10, n - 1); m++) { const p = M.pairesDe(M.jumeler(ids, faites)); assert.equal(new Set(p.map(x => x[1])).size, n); assert(p.every(([a, b]) => a !== b)); if (n > 2) assert(!p.some(([a, b]) => p.some(([c, d]) => a === d && b === c)), 'réciproque'); if (n > 5 && m === 3) assert(Object.values(faites).filter(x => x > 1).length <= 1, 'paires répétées en 4 manches à ' + n); } if (n === 4) assert(Math.max(...Object.values(faites)) <= 2); }
 { const d = M.distribuer(['a', 'b', 'c'], { a: ['1'], z: ['9'] }, {}); assert.deepEqual(Object.values(d).map(String).sort(), ['a', 'null', 'z']); }
 // votes et points
-const P = [M.vacherie('a', 'b', null, ['q'], ['r'], ['v']), M.vacherie('b', 'c', 1, ['q'], ['r'], ['v']), M.vacherie(null, 'a', null, ['q'], ['r'], ['v'])];
+const P = [M.moquerie('a', 'b', null, ['q'], ['r'], ['v']), M.moquerie('b', 'c', 1, ['q'], ['r'], ['v']), M.moquerie(null, 'a', null, ['q'], ['r'], ['v'])];
 let d = M.depouiller(P, { a: 0, b: 0, c: 0, d: 2 }, 2); assert.deepEqual(d.delta, { a: 2 * 1000 + 500, b: 500, c: 0 }); assert.deepEqual(d.rv.map(x => x.i), [1, 2, 0]); assert.deepEqual(M.etapes(d.rv), [1, 2, 3]); assert.equal(d.rv[2].pa, 2000); assert.equal(d.rv[2].pd, 500, 'son propre vote paie pas la victime');
 d = M.depouiller(P, {}, 1); assert.deepEqual(M.etapes(d.rv), [3]); assert(!d.rv.some(x => x.g)); d = M.depouiller(P, { b: 0, a: 1 }, 1); assert.deepEqual(M.etapes(d.rv), [1, 3], 'égalité ensemble');
 for (const [tot, m] of [[4, '1123'], [7, '1112223'], [10, '1111122223']]) assert.equal(Array.from({ length: tot }, (_, i) => M.multDe(i + 1, tot)).join(''), m); assert.deepEqual(M.champions({ a: 2, b: 2, c: 1 }), { ids: ['a', 'b'], n: 2 }); assert.equal(M.champions({}), null);

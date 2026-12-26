@@ -1,7 +1,7 @@
 /* Les cas bizarres : doigt trop vite, bouton Retour, noms en émojis, codes avec accents, hôte qui recharge ou s'en va.
    node tests/bizarre.test.js [scénario…]   (mêmes dépendances que partie.test.js) */
 const { relais, site, Cell, dors, jusqua } = require('./banc.js'), assert = require('assert');
-const JEU = 'vacheries', etat = c => c.js(`JSON.parse(localStorage.getItem('${JEU}-hote')).v.H`), vers = (c, ph, max = 20000) => jusqua(async () => (await etat(c)).ph === ph, max, 'phase ' + ph);
+const JEU = 'moqueries', etat = c => c.js(`JSON.parse(localStorage.getItem('${JEU}-hote')).v.H`), vers = (c, ph, max = 20000) => jusqua(async () => (await etat(c)).ph === ph, max, 'phase ' + ph);
 const NOMS = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'];
 const gang = async (n, url, r) => { const c = NOMS.slice(0, n).map(x => new Cell(x, url, r.ports)); await Promise.all(c.map(x => x.pret)); const code = await c[0].creer(); for (const x of c.slice(1)) await x.joindre(code); for (const x of c.slice(1)) await jusqua(() => x.voit('T’es dedans'), 15000, x.nom + ' embarque'); return [c, code]; };
 const partir = async h => { await h.tap('h_long', 4); await h.tap('h_partir'); };
@@ -37,12 +37,12 @@ async modifier(url, r) {
   assert.equal((await etat(c[0])).ph, 'repondre', 'on attend celui qui retouche'); await c[0].tap('h_passer'); await vers(c[0], 'tordre'); assert(JSON.stringify((await etat(c[0])).rep).includes('Meilleure idée')); return 'attendu, et la nouvelle version compte';
 },
 async revient(url, r) {
-  const [c] = await gang(3, url, r); await partir(c[0]); await vers(c[0], 'repondre'); await c[0].js(`(()=>{const o=JSON.parse(localStorage.getItem('vacheries-hote'));Object.assign(o.v.H,{ph:'points',t:90,tm:90});localStorage.setItem('vacheries-hote',JSON.stringify(o));return 1})()`); c[0] = await c[0].recharge();
+  const [c] = await gang(3, url, r); await partir(c[0]); await vers(c[0], 'repondre'); await c[0].js(`(()=>{const o=JSON.parse(localStorage.getItem('moqueries-hote'));Object.assign(o.v.H,{ph:'points',t:90,tm:90});localStorage.setItem('moqueries-hote',JSON.stringify(o));return 1})()`); c[0] = await c[0].recharge();
   await c[2].tap('sur'); await c[2].tap('quitter'); await jusqua(async () => (await etat(c[0])).pl.filter(p => !p.g).length < 3, 40000, 'départ'); await c[0].tap('h_passer').catch(() => {}); await jusqua(() => c[0].voit('On attend du monde'), 32000); await c[2].joindre((await etat(c[0])).c); await jusqua(async () => (await etat(c[0])).qn === 2, 9000, 'ça repart vite'); return 'la partie repart en moins de 9 s';
 },
 async unseul(url, r) {
   const u = new Cell('Solo', url, r.ports); await u.pret; await u.tap('f_un'); await u.remplir({ 'n-j0': 'Alpha', 'n-j1': 'Bravo', 'n-j2': '🐮' }, 'f-noms'); assert(await existe(u, '[data-a=un_moi]'), 'émoji accepté');
-  while (!(await existe(u, '[data-a=un_etaler]'))) { if (await existe(u, '[data-a=un_moi]')) await u.tap('un_moi'); await u.ecrire('zig', await existe(u, '#f-rep') ? 'f-rep' : 'f-tordre'); } await u.tap('un_etaler'); await dors(400); await deux(u, 'un_bulle'); assert(await u.voit('Vacherie 1 de 3'), 'une seule bulle à la fois');
+  while (!(await existe(u, '[data-a=un_etaler]'))) { if (await existe(u, '[data-a=un_moi]')) await u.tap('un_moi'); await u.ecrire('zig', await existe(u, '#f-rep') ? 'f-rep' : 'f-tordre'); } await u.tap('un_etaler'); await dors(400); await deux(u, 'un_bulle'); assert(await u.voit('Moquerie 1 de 3'), 'une seule bulle à la fois');
   while (!(await existe(u, '[data-a=un_moi]'))) await u.tap('un_bulle'); await dors(400); await deux(u, 'un_moi', 'voter'); assert(await existe(u, '[data-a=voter]'), 'le 2e toucher a pas voté'); return 'émoji accepté, une bulle à la fois, pas de vote par accident';
 }
 };

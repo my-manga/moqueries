@@ -41,12 +41,12 @@ class Cell {
   async voit(x) { return (await this.texte()).includes(x); }
   // textes dans l'ordre des cases, puis envoi du formulaire f
   ecrire(l, f) { return this.remplir(Object.fromEntries([].concat(l).map((x, i) => ['n-rep' + i, x])), f); }
-  // vote pour la vacherie numéro i, ou au hasard parmi les choix permis; renvoie le numéro
+  // vote pour la moquerie numéro i, ou au hasard parmi les choix permis; renvoie le numéro
   voter(i) { return this.js(`(()=>{const b=[...document.querySelectorAll('[data-a="voter"]')],i=${i ?? null};const x=i===null?b[Math.random()*b.length|0]:b.find(e=>+e.dataset.i===i);if(!x)throw new Error('pas de vote possible : '+document.querySelector('#app').textContent.slice(0,200));x.click();return +x.dataset.i})()`); }
   a(s) { return this.js(`!!document.querySelector(${JSON.stringify(s)})`); }
 }
 async function jusqua(f, max = 20000, quoi = '') { const d = Date.now(); for (;;) { if (await f()) return Date.now() - d; if (Date.now() - d > max) throw new Error('trop long : ' + (quoi || f)); await dors(80); } }
-const etatHote = c => c.js(`JSON.parse(localStorage.getItem('vacheries-hote')).v.H`);
+const etatHote = c => c.js(`JSON.parse(localStorage.getItem('moqueries-hote')).v.H`);
 /* Joue une partie déjà commencée. tient : l'appareil qui a la partie; cells : les joueurs.
    rep(c, i, n) et tord(c, i, n) -> textes; lieu(c) -> 0, 1 ou 2; vote(c, i, H) -> index ou rien. */
 async function jouer(tient, cells, { rep = (c, i, n) => Array.from({ length: n }, (_, k) => `rép ${c.nom} ${i}${k}`), tord = (c, i, n) => Array.from({ length: n }, (_, k) => `Question de ${c.nom} ${i}${k}`), lieu = () => 0, vote = () => null, auRep, auTordre, aEtaler, auVote, apres } = {}) {
@@ -81,7 +81,7 @@ function cell() {
           for (const [k, s] of [['l', 'localStorage'], ['s', 'sessionStorage']]) for (const [a, b] of Object.entries(m.x.memoire?.[k] || {})) x[s].setItem(a, b);
         } }); w = d.window;
         while (!w.mqtt) await dors(20); { const vrai = w.mqtt; w.mqtt = { connect: (u, o) => { w.LIEN = o.clientId.slice(0, -1); return vrai.connect(u, o); } }; }
-        while (!w.Vacheries || !w.document.querySelector('#app').innerHTML) await dors(20);
+        while (!w.Moqueries || !w.document.querySelector('#app').innerHTML) await dors(20);
       } else { v = w.eval(m.x); if (v && typeof v.then === 'function') v = await v; }
       process.send({ n: m.n, v });
     } catch (e) { process.send({ n: m.n, e: e.message }); }

@@ -1,4 +1,4 @@
-/* Règles de Vacheries, sans affichage ni réseau (testable seul). */
+/* Règles de Moqueries, sans affichage ni réseau (testable seul). */
 (() => {
 const MAX_REP = 50, MAX_Q = 90, MIN_JOUEURS = 3, MAX_JOUEURS = 10;
 // Même pointage que Menteries : 500 par vote, ×1 la première moitié, ×2 la deuxième, ×3 la finale. La victime en ramasse la moitié.
@@ -34,7 +34,7 @@ function jumeler(ids, faites = {}, r = Math.random) {
   for (const [a, b] of pairesDe(bon)) faites[a + '>' + b] = (faites[a + '>' + b] || 0) + 1;
   return bon;
 }
-// Qui tord quoi : {tordeur: victime}. Une victime qui a rien répondu est remplacée par quelqu'un de parti qui avait répondu, sinon par la vache (null).
+// Qui tord quoi : {tordeur: victime}. Une victime qui a rien répondu est remplacée par quelqu'un de parti qui avait répondu, sinon par la mascotte (null).
 function distribuer(ids, reponses, faites, r = Math.random) {
   const c = jumeler(ids, faites, r), partis = Object.keys(reponses).filter(id => !ids.includes(id)), d = {};
   for (const [a, b] of pairesDe(c)) d[a] = reponses[b] ? b : partis.shift() ?? null;
@@ -43,8 +43,8 @@ function distribuer(ids, reponses, faites, r = Math.random) {
 // Deux lieux au hasard à offrir, plus la question libre (null).
 const offrir = (scenes, r = Math.random) => melanger([...scenes.keys()], r).slice(0, 2);
 
-/* Une vacherie : { a: auteur (null : la vache), d: victime (null : la vache), sc: [lieu, qui] ou null, x: [[fausse question, réponse]…], v: [vraies questions] } */
-const vacherie = (a, d, sc, questions, reponses, vraies) => ({ a, d, sc, x: reponses.map((r, i) => [questions[i], r]), v: vraies });
+/* Une moquerie : { a: auteur (null : la mascotte), d: victime (null : la mascotte), sc: [lieu, qui] ou null, x: [[fausse question, réponse]…], v: [vraies questions] } */
+const moquerie = (a, d, sc, questions, reponses, vraies) => ({ a, d, sc, x: reponses.map((r, i) => [questions[i], r]), v: vraies });
 
 /* votes : {joueur: index}. Chaque vote : 500 à l'auteur, 250 à la victime (sauf son propre vote). rv : ordre de dévoilement, gagnante à la fin. */
 function depouiller(potins, votes, mult) {
@@ -62,5 +62,5 @@ const etapes = rv => { const e = [], z = rv.filter(x => !x.f.length).length; if 
 const gagnants = pl => { const top = Math.max(...pl.map(p => p.s)); return pl.filter(p => p.s === top).map(p => p.n); };
 // Prix de fin : ceux qui ont le plus haut compte, s'il y en a un.
 const champions = compte => { const e = Object.entries(compte), max = Math.max(0, ...e.map(x => x[1])); return max ? { ids: e.filter(x => x[1] === max).map(x => x[0]), n: max } : null; };
-self.VacheriesMoteur = { majuscule, MAX_REP, MAX_Q, MIN_JOUEURS, MAX_JOUEURS, POINTS, PART, multDe, nbQuestions, melanger, norm, cle, polirRep, polirQ, lignes, deCategorie, piger, jumeler, pairesDe, distribuer, offrir, vacherie, depouiller, etapes, gagnants, champions };
+self.MoqueriesMoteur = { majuscule, MAX_REP, MAX_Q, MIN_JOUEURS, MAX_JOUEURS, POINTS, PART, multDe, nbQuestions, melanger, norm, cle, polirRep, polirQ, lignes, deCategorie, piger, jumeler, pairesDe, distribuer, offrir, moquerie, depouiller, etapes, gagnants, champions };
 })();
