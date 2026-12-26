@@ -2,7 +2,7 @@
    Réseau d'abord : en ligne, on prend toujours la dernière version publiée. Les parties à plusieurs cells ont besoin d'Internet.
    Même fichier dans les trois jeux, sauf ces trois lignes. Un nouveau fichier dans index.html : l'ajouter à BASE (un essai le vérifie). */
 const JEU = 'moqueries', V = JEU + '-copie-2';
-const BASE = ['./', 'icone.svg', 'style.css', 'finition.css', 'lib/qrcode-generator-1.4.4.js', 'langues/fr-CA.js', 'js/reseau.js', 'langues/groupe.fr-CA.js', 'js/groupe.js', 'langues/finition.fr-CA.js', 'js/finition.js', 'langues/pause.fr-CA.js', 'js/pause.js', 'js/orthographe.js', 'js/correction.js', 'js/dessin.js', 'js/moteur.js', 'js/moqueries.js'];
+const BASE = ['./', 'icone.svg', 'style.css', 'finition.css', 'lib/qrcode-generator-1.4.4.js', 'langues/fr-CA.js', 'js/reseau.js', 'langues/groupe.fr-CA.js', 'js/groupe.js', 'langues/finition.fr-CA.js', 'js/finition.js', 'langues/temps.fr-CA.js', 'js/temps.js', 'js/orthographe.js', 'js/correction.js', 'js/dessin.js', 'js/moteur.js', 'js/moqueries.js'];
 const POLICES = 'https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Karla:wght@500;700;800&display=swap';
 // Les lettres du jeu : la feuille de Google, puis les fichiers qu'elle nomme pour nos langues. Sans elles, le jeu marche avec les lettres du cell.
 async function polices(c) {
