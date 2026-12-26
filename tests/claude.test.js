@@ -10,7 +10,7 @@ const { page, att, dors, stats } = require('./page-claude.js'), assert = require
     await att(() => a.q('.v-gros'), 'étaler'); while (a.q('.v-gros')) { a.tap('h_passer'); await dors(20); }
     if (i === 4) { c[9].tap('sur'); c[9].tap('quitter'); await dors(300); c[9] = page(); c[9].tap('f_joindre'); c[9].form('f-joindre', { 'n-code': code, 'n-nom': 'Éloïse-Marié 9' }); }   // un cell qui a rien vu passer doit tout recevoir pendant le vote
     for (const x of c) { await att(() => x.n('[data-a=voter]') === 9, 'les 10 moqueries', 12000); x.tap('voter'); }
-    await att(() => a.t().includes('Qui a osé'), 'dévoile'); while (!a.t().includes('Total :')) { a.tap('h_passer'); await dors(30); } a.tap('h_passer');
+    await att(() => a.t().includes('Qui a osé'), 'dévoile'); while (!/Total\s:/.test(a.t())) { a.tap('h_passer'); await dors(30); } a.tap('h_passer');
   }
   for (const x of c) await att(() => x.q('.v-gagnant'), 'fin'); assert(!stats.refus, 'message refusé'); assert(stats.maxi <= 4096); console.log('page Claude à 10 : OK, message le plus gros :', stats.maxi, 'octets'); process.exit();
 })().catch(e => { console.log('RATÉ', e.message.slice(0, 500), stats); process.exit(1); });
